@@ -12,6 +12,7 @@ A curated collection of interactive frontend UI components and WebGL experiments
 | [pixel-weather-widget](./pixel-weather-widget) | Pixel-art weather widget: drag along the hours and the light, the sky, the weather and every color move through the day — rolling temperature digits, a 24-bar forecast strip, keyboard support and a reduced-motion fallback | React 19, Vite, Tailwind CSS v4, Canvas 2D |
 | [yuidot-intro](./yuidot-intro) | Animated sticker reveal with a paw-print flag, hand-drawn lettering and a blinking cat | Three.js, Vite |
 | [skyrail](./skyrail) | A whale arcs above a passing town in a looping train-window scene | Three.js, Canvas 2D, Vite |
+| [autumn-lake](./autumn-lake) | Interactive lakeside scene with a looping character, shimmering water and wind-driven maple leaves | Web Components, Canvas 2D, H.264 |
 
 ## Local Preview
 
