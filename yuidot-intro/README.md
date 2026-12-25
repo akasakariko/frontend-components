@@ -1,4 +1,8 @@
-# Yuidot intro
+# かやの · Kayano
+
+![Kayano signature](./kayano.png)
+
+The default animation spells かやの in seven strokes. Append `?logo=yuidot` to the demo URL or pass `{ original: true }` as the second argument to `mountIntro` for the original wordmark.
 
 A 9.3-second Three.js reconstruction of the supplied silent reference clip.
 The die-cut stickers, flag, face and wordmark are drawn with beveled geometry

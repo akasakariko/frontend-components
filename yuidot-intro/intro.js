@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
-import { stickers, face, signature, letters } from './art.js'
+import { stickers, face, signature, letters, kana, roman } from './art.js'
 
 const clamp = (v) => Math.max(0, Math.min(1, v))
 const ease = (v) => (1 - Math.cos(Math.PI * clamp(v))) / 2
@@ -9,7 +9,7 @@ const loader = new SVGLoader()
 const paths = (d) =>
   loader.parse('<svg><path d="' + d + '"/></svg>').paths[0].subPaths
 
-export function mountIntro(canvas) {
+export function mountIntro(canvas, { original = false } = {}) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true })
   renderer.setClearColor(0xffffff)
   renderer.shadowMap.enabled = true
@@ -84,11 +84,28 @@ export function mountIntro(canvas) {
     })
   }
 
-  const pieces = stickers.map(([x, y, edge, w, lines, dots = []]) => {
+  const designs = stickers.slice()
+  if (!original)
+    designs[3] = [
+      629,
+      118,
+      'M505 108 Q504 61 554 62 Q582 60 596 75 Q638 52 669 77 Q700 55 742 74 Q776 87 764 130 Q758 161 702 159 Q663 145 630 161 Q606 170 579 150 Q498 173 505 108Z',
+      9,
+      kana,
+    ]
+  const pieces = designs.map(([x, y, edge, w, lines, dots = []]) => {
     const pivot = group(),
       art = group(pivot)
     art.position.set(-x, y, 0)
     plate(art, edge, 4, 5)
+    if (!original && x === 629) {
+      const label = group(art)
+      label.position.set(224, 82, 0)
+      label.scale.setScalar(0.86)
+      lines.forEach((d) => line(label, d, w, 2))
+
+      return pivot
+    }
     lines.forEach((d) => line(art, d, w, 2))
     dots.forEach(([a, b, r]) => dot(art, a, b, r, 2))
     return pivot
@@ -111,19 +128,30 @@ export function mountIntro(canvas) {
     return eye
   })
   const logo = group()
-  const { curve, geo, tube, tip, n } = line(logo, signature, 10)[0]
-  tube.material = [ink, orange]
-  for (const [x, y, at] of [
-    [404, 210, 0.15],
-    [427, 234, 0.54],
-    [528, 233, 0.84],
-  ]) {
-    const cap = dot(logo, x, y, 5)
-    cap.userData.at = at
+  const strokes = line(
+    logo,
+    original ? signature : kana.join(' '),
+    original ? 10 : 9,
+  )
+  let length = 0
+  for (const stroke of strokes) {
+    stroke.tube.material = [ink, orange]
+    stroke.offset = length
+    length += stroke.n + 12
   }
+  length -= 12
+  if (original)
+    for (const [x, y, at] of [
+      [404, 210, 0.15],
+      [427, 234, 0.54],
+      [528, 233, 0.84],
+    ]) {
+      const cap = dot(logo, x, y, 5)
+      cap.userData.at = at
+    }
   const accent = dot(logo, 537, 210, 8, 8)
   const period = dot(logo, 613, 275, 8, 8)
-  const caption = letters.map((d, i) => {
+  const caption = (original ? letters : roman).map((d, i) => {
     const g = group(logo),
       inner = group(g)
     inner.position.set(-[419, 449, 475, 502, 530, 558][i], 291, 0)
@@ -199,20 +227,35 @@ export function mountIntro(canvas) {
         : t < 4.02
           ? 0.42 + (0.42 * (t - 3.68)) / 0.34
           : 0.84 + 0.16 * ease((t - 4.02) / 0.48)
-    const end = Math.round(n * progress)
-    const black = Math.round(
-      n * Math.max(0, progress - 0.22 * (1 - ease((t - 4.12) / 0.43))),
-    )
-    geo.clearGroups()
-    if (black) geo.addGroup(0, black * 72, 0)
-    if (end > black) geo.addGroup(black * 72, (end - black) * 72, 1)
-    const pen = curve.getPointAt(progress)
-    tip.position.set(pen.x, pen.y, 5)
-    tip.material = end > black ? orange : ink
-    for (const cap of logo.children) {
-      if (cap.userData.at) cap.visible = black / n > cap.userData.at
+    const distance = length * (original ? progress : clamp((t - 3.18) / 1.5))
+    const cooled =
+      distance -
+      length *
+        (original
+          ? 0.22 * (1 - ease((t - 4.12) / 0.43))
+          : 0.15 * (1 - ease((t - 4.52) / 0.35)))
+    let pen
+    for (const [i, stroke] of strokes.entries()) {
+      const { curve, geo, n, offset, tip, start, tube } = stroke
+      const local = distance - offset
+      start.visible = tip.visible = tube.visible = local >= 0
+      if (local < 0) continue
+      const end = Math.round(Math.min(n, local))
+      const black = Math.round(Math.max(0, Math.min(n, cooled - offset)))
+      geo.clearGroups()
+      if (black) geo.addGroup(0, black * 72, 0)
+      if (end > black) geo.addGroup(black * 72, (end - black) * 72, 1)
+      pen = curve.getPointAt(Math.min(1, local / n))
+      tip.position.set(pen.x, pen.y, 5)
+      tip.material = end > black ? orange : ink
+      start.material = black ? ink : orange
+      if (local > n && strokes[i + 1])
+        pen.lerp(strokes[i + 1].curve.getPointAt(0), ease((local - n) / 12))
     }
-    accent.visible = t > 4.04
+    for (const cap of logo.children) {
+      if (cap.userData.at) cap.visible = cooled / length > cap.userData.at
+    }
+    accent.visible = original && t > 4.04
     period.visible = t > 5.07
     period.material = t < 5.46 ? orange : ink
     caption.forEach((g, i) => {
@@ -227,11 +270,11 @@ export function mountIntro(canvas) {
       g.scale.setScalar(Math.min(1, k * 2))
     })
     const land = ease((t - 5.17) / 0.81)
-    const rise = ease((t - 3.52) / 0.43)
+    const rise = ease((t - (original ? 3.52 : 3.97)) / 0.43)
     fill.visible = land < 0.99
-    cat.visible = t > 3.56
+    cat.visible = t > (original ? 3.56 : 4.01)
     cat.position.set(
-      254 + 205 * (1 - ease((t - 3.6) / 1.13)),
+      254 + (original ? 205 : 48) * (1 - ease((t - 3.6) / 1.13)),
       -250 +
         rise * 128 * (1 - land) +
         32 * Math.exp(-(((t - 4) / 0.26) ** 2)) * (1 - land) -
@@ -250,10 +293,13 @@ export function mountIntro(canvas) {
     const pop = ease((t - 2.15) / 0.44),
       leave = ease((t - 5.32) / 0.42)
     const follow = ease((t - 3.03) / 0.15)
-    const drop = ease((t - 4.51) / 0.61)
+    const drop = original ? ease((t - 4.51) / 0.61) : ease((t - 4.68) / 0.39)
     const fx =
-      mix(326 + 14 * Math.sin(11 * t), pen.x + shift, follow) + drop * 20
-    const fy = mix(-268 + 16 * Math.sin(10 * t), pen.y, follow) - drop * 57
+      mix(326 + 14 * Math.sin(11 * t), pen.x + shift, follow) +
+      drop * (original ? 20 : 43)
+    const fy =
+      mix(-268 + 16 * Math.sin(10 * t), pen.y, follow) -
+      drop * (original ? 57 : 10)
     flag.position.set(
       mix(400, fx, pop) + leave * 120,
       fy,
