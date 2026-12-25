@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Skyrail · 空を泳ぐ</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        background: #151c23;
+      }
+      button {
+        border: none;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+        width: min(100vw, 133.203125dvh);
+        aspect-ratio: 682/512;
+        position: relative;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      button:focus-visible {
+        outline: 3px solid #a9d5ef;
+        outline-offset: -4px;
+      }
+    </style>
+  </head>
+  <body>
+    <button aria-label="Pause animation">
+      <canvas
+        role="img"
+        aria-label="A sleeping passenger on a sunlit train as a whale breaches above the town."
+      ></canvas>
+    </button>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

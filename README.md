@@ -11,6 +11,7 @@ A curated collection of interactive frontend UI components and WebGL experiments
 | [bloom](./bloom) | Standalone WebGPU 3D blooming flower with procedural TSL petal bending, compute-shader pointer trail, HDR environment lighting, and twinkling particles | Next.js, Three.js WebGPU, TSL, GSAP |
 | [pixel-weather-widget](./pixel-weather-widget) | Pixel-art weather widget: drag along the hours and the light, the sky, the weather and every color move through the day — rolling temperature digits, a 24-bar forecast strip, keyboard support and a reduced-motion fallback | React 19, Vite, Tailwind CSS v4, Canvas 2D |
 | [yuidot-intro](./yuidot-intro) | Animated sticker reveal with a paw-print flag, hand-drawn lettering and a blinking cat | Three.js, Vite |
+| [skyrail](./skyrail) | A whale arcs above a passing town in a looping train-window scene | Three.js, Canvas 2D, Vite |
 
 ## Local Preview
 
@@ -29,6 +30,7 @@ Components with a build step run from their own folder instead:
 - `bloom` — `cd bloom && npm install && npm run dev` → <http://localhost:3000>
 - `pixel-weather-widget` — `cd pixel-weather-widget && npm install && npm run dev` → <http://localhost:5173>
 - `yuidot-intro` — `cd yuidot-intro && npm ci && npm run dev` → <http://localhost:5173>
+- `skyrail` — `cd skyrail && npm ci && npm run dev` → <http://localhost:5173>
 
 ## Verification
 
