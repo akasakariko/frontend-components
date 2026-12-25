@@ -10,6 +10,7 @@ A curated collection of interactive frontend UI components and WebGL experiments
 | [holo-card-pack](./holo-card-pack) | Tear-open holographic card pack: CSS 3D pouch with a crimped heat seal, five dealt character cards with foil and parallax, particle FX, and a Web Audio synth for the tear and chimes | HTML, CSS 3D, Web Audio |
 | [bloom](./bloom) | Standalone WebGPU 3D blooming flower with procedural TSL petal bending, compute-shader pointer trail, HDR environment lighting, and twinkling particles | Next.js, Three.js WebGPU, TSL, GSAP |
 | [pixel-weather-widget](./pixel-weather-widget) | Pixel-art weather widget: drag along the hours and the light, the sky, the weather and every color move through the day — rolling temperature digits, a 24-bar forecast strip, keyboard support and a reduced-motion fallback | React 19, Vite, Tailwind CSS v4, Canvas 2D |
+| [yuidot-intro](./yuidot-intro) | Animated sticker reveal with a paw-print flag, hand-drawn lettering and a blinking cat | Three.js, Vite |
 
 ## Local Preview
 
@@ -27,6 +28,7 @@ Components with a build step run from their own folder instead:
 
 - `bloom` — `cd bloom && npm install && npm run dev` → <http://localhost:3000>
 - `pixel-weather-widget` — `cd pixel-weather-widget && npm install && npm run dev` → <http://localhost:5173>
+- `yuidot-intro` — `cd yuidot-intro && npm ci && npm run dev` → <http://localhost:5173>
 
 ## Verification
 

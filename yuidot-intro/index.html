@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yuidot · Sticker intro</title>
+  <style>
+    body {
+      margin: 0;
+      background: white;
+    }
+    button {
+      display: block;
+      width: 100%;
+      height: 100dvh;
+      border: 0;
+      padding: 0;
+      background: white;
+      cursor: pointer;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    button:focus-visible {
+      outline: 2px solid #ffa333;
+      outline-offset: -4px;
+    }
+  </style>
+  <button aria-label="Replay Yuidot animation"><canvas></canvas></button>
+  <script type="module">
+    import { mountIntro } from './intro.js'
+    const replay = document.querySelector('button')
+    const intro = mountIntro(replay.firstElementChild)
+    replay.onclick = intro.play
+  </script>
+</html>
